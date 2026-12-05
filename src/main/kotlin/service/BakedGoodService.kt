@@ -26,4 +26,10 @@ class BakedGoodService {
 
         return false
     }
+
+    fun deleteBakedGood(id: Int): Boolean {
+        return bakedGoods.removeIf { it.id == id }
+    }
+
 }
+

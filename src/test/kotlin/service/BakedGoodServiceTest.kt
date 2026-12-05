@@ -1,6 +1,7 @@
 package service
 
 import model.BakedGood
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
@@ -25,6 +26,11 @@ class BakedGoodServiceTest {
 
         populatedBakedGoodService.addBakedGood(brownie)
         populatedBakedGoodService.addBakedGood(scone)
+    }
+
+    @AfterEach
+    fun tearDown() {
+        println("Test completed")
     }
 
     @Nested
@@ -92,6 +98,52 @@ class BakedGoodServiceTest {
                 listOf("Brownie", "Scone"),
                 populatedBakedGoodService.getBakedGoods().map { it.name }
             )
+        }
+    }
+
+    @Nested
+    inner class DeleteBakedGoods {
+
+        @Test
+        fun `deleting an existing baked good returns true`() {
+            assertTrue(populatedBakedGoodService.deleteBakedGood(brownie.id))
+        }
+
+        @Test
+        fun `deleting a baked good with an unknown ID returns false`() {
+            assertFalse(populatedBakedGoodService.deleteBakedGood(99))
+        }
+
+        @Test
+        fun `deleting from an empty service returns false`() {
+            assertFalse(emptyBakedGoodService.deleteBakedGood(brownie.id))
+        }
+
+        @Test
+        fun `deleting an existing baked good reduces the list size by one`() {
+            val sizeBefore = populatedBakedGoodService.getBakedGoods().size
+
+            populatedBakedGoodService.deleteBakedGood(brownie.id)
+
+            assertEquals(sizeBefore - 1, populatedBakedGoodService.getBakedGoods().size)
+        }
+
+        @Test
+        fun `deleting an existing baked good removes the correct item`() {
+            val idToDelete = brownie.id
+
+            populatedBakedGoodService.deleteBakedGood(idToDelete)
+
+            assertFalse(populatedBakedGoodService.getBakedGoods().any { it.id == idToDelete })
+        }
+
+        @Test
+        fun `deleting one baked good keeps the other baked goods`() {
+            val idToKeep = scone.id
+
+            populatedBakedGoodService.deleteBakedGood(brownie.id)
+
+            assertTrue(populatedBakedGoodService.getBakedGoods().any { it.id == idToKeep })
         }
     }
 }
