@@ -1,8 +1,7 @@
 package service
 
 import model.BakedGood
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -66,6 +65,33 @@ class BakedGoodServiceTest {
         @Test
         fun `getBakedGoods returns all baked goods when the service is populated`() {
             assertEquals(listOf(brownie, scone), populatedBakedGoodService.getBakedGoods())
+        }
+    }
+
+    @Nested
+    inner class UpdateBakedGoods {
+
+        @Test
+        fun `updating an existing baked good changes its name`() {
+            val updated = populatedBakedGoodService.updateBakedGood(
+                brownie.id, "Chocolate Brownie"
+            )
+
+            assertTrue(updated)
+            val bakedGood = populatedBakedGoodService.getBakedGoods()
+                .first { it.id == brownie.id }
+            assertEquals("Chocolate Brownie", bakedGood.name)
+        }
+
+        @Test
+        fun `updating a baked good with an unknown ID returns false`() {
+            val updated = populatedBakedGoodService.updateBakedGood(99, "Muffin")
+
+            assertFalse(updated)
+            assertEquals(
+                listOf("Brownie", "Scone"),
+                populatedBakedGoodService.getBakedGoods().map { it.name }
+            )
         }
     }
 }

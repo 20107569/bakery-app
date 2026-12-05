@@ -15,4 +15,15 @@ class BakedGoodService {
     fun getBakedGoods(): List<BakedGood> {
         return bakedGoods
     }
+
+    fun updateBakedGood(id: Int, newName: String): Boolean {
+        for (bakedGood in bakedGoods) {
+            if (bakedGood.id == id) {
+                bakedGood.name = newName
+                return true
+            }
+        }
+
+        return false
+    }
 }
