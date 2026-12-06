@@ -4,10 +4,14 @@ A Kotlin console app for managing baked goods.
 
 ## Features
 
-- Add a baked good by entering its name
-- List all baked goods and their IDs
-- Edit a baked good by ID
-- Delete a baked good by ID
+- Add a baked good 
+- List all baked goods
+- Edit a baked good 
+- Delete a baked good 
+- Add a customer order 
+- List all customer orders 
+- Edit a customer order
+- Delete a customer order
 
 ## Technology Used
 
