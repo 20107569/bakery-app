@@ -14,4 +14,20 @@ class CustomerOrderService {
     fun getOrders(): List<CustomerOrder> {
         return orders
     }
+
+    fun updateOrder(id: Int, updated: CustomerOrder): Boolean {
+        val index = orders.indexOfFirst { it.id == id }
+
+        if (index != -1) {
+            updated.id = id
+            orders[index] = updated
+            return true
+        }
+
+        return false
+    }
+
+    fun deleteOrder(id: Int): Boolean {
+        return orders.removeIf { it.id == id }
+    }
 }

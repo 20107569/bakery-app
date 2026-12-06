@@ -1,8 +1,7 @@
 package service
 
 import model.CustomerOrder
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -71,6 +70,76 @@ class CustomerOrderServiceTest {
         @Test
         fun `getOrders returns all orders when the service is populated`() {
             assertEquals(listOf(firstOrder, secondOrder), populatedOrderService.getOrders())
+        }
+    }
+
+    @Nested
+    inner class UpdateOrders {
+
+        @Test
+        fun `updating an existing order changes its stored values`() {
+            val updated = CustomerOrder(1, "Sean Murphy", LocalDate.of(2026, 12, 15), "Collected")
+
+            populatedOrderService.updateOrder(1, updated)
+
+            val retrieved = populatedOrderService.getOrders()[1]
+            assertEquals("Sean Murphy", retrieved.customerName)
+            assertEquals(LocalDate.of(2026, 12, 15), retrieved.collectionDate)
+            assertEquals("Collected", retrieved.status)
+        }
+
+        @Test
+        fun `updating an order with an unknown ID returns false`() {
+            assertFalse(populatedOrderService.updateOrder(99, newOrder))
+            assertEquals(listOf(firstOrder, secondOrder), populatedOrderService.getOrders())
+        }
+
+        @Test
+        fun `updating an order in an empty service returns false`() {
+            assertFalse(emptyOrderService.updateOrder(0, newOrder))
+        }
+
+        @Test
+        fun `updating an existing order returns true`() {
+            assertTrue(populatedOrderService.updateOrder(1, newOrder))
+        }
+
+        @Test
+        fun `updating an existing order does not change the number of orders`() {
+            val sizeBefore = populatedOrderService.getOrders().size
+
+            populatedOrderService.updateOrder(1, newOrder)
+
+            assertEquals(sizeBefore, populatedOrderService.getOrders().size)
+        }
+
+        @Test
+        fun `updating an existing order preserves its ID`() {
+            populatedOrderService.updateOrder(1, newOrder)
+
+            val retrieved = populatedOrderService.getOrders()[1]
+            assertEquals(1, retrieved.id)
+        }
+    }
+
+    @Nested
+    inner class DeleteOrders {
+
+        @Test
+        fun `deleting an existing order removes only that order`() {
+            assertTrue(populatedOrderService.deleteOrder(firstOrder.id))
+            assertEquals(listOf(secondOrder), populatedOrderService.getOrders())
+        }
+
+        @Test
+        fun `deleting an order with an unknown ID returns false`() {
+            assertFalse(populatedOrderService.deleteOrder(99))
+            assertEquals(listOf(firstOrder, secondOrder), populatedOrderService.getOrders())
+        }
+
+        @Test
+        fun `deleting from an empty service returns false`() {
+            assertFalse(emptyOrderService.deleteOrder(0))
         }
     }
 
