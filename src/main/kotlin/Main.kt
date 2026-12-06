@@ -2,8 +2,9 @@ import model.BakedGood
 import service.BakedGoodService
 import service.CustomerOrderService
 import model.CustomerOrder
-import java.time.LocalDate
-import java.time.format.DateTimeParseException // Catches invalid dates entered by the user
+import utils.readNextInt
+import utils.readNextLine
+import utils.readValidCollectionDate
 
 val bakedGoodService = BakedGoodService()
 val customerOrderService = CustomerOrderService()
@@ -29,8 +30,8 @@ fun mainMenu(): Int {
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
-         > ==>> """.trimMargin(">"))
-    return readlnOrNull()?.toIntOrNull() ?: -1
+         > """.trimMargin(">"))
+    return readNextInt("==>>") ?: -1
 }
 
 fun runMenu() {
@@ -53,8 +54,7 @@ fun runMenu() {
 }
 
 fun addBakedGood() {
-    print("Name: ")
-    val name = readlnOrNull() ?: ""
+    val name = readNextLine("Name: ") ?: ""
 
     bakedGoodService.addBakedGood(BakedGood(0, name))
 
@@ -68,17 +68,14 @@ fun listBakedGoods() {
 fun editBakedGood() {
     listBakedGoods()
 
-    print("Enter ID to edit: ")
-    val id = readlnOrNull()?.trim()?.toIntOrNull()
+    val id = readNextInt("Enter ID to edit: ")
 
     if (id == null) {
         println("Invalid ID")
         return
     }
 
-    print("New name: ")
-    val newName = readlnOrNull()?.trim().orEmpty()
-
+    val newName = readNextLine("New name: ")?.trim().orEmpty()
     if (newName.isBlank()) {
         println("Please enter a name")
         return
@@ -94,8 +91,7 @@ fun editBakedGood() {
 fun deleteBakedGood() {
     listBakedGoods()
 
-    print("Enter ID to delete: ")
-    val id = readlnOrNull()?.trim()?.toIntOrNull()
+    val id = readNextInt("Enter ID to delete: ")
 
     if (id == null) {
         println("Invalid ID")
@@ -110,27 +106,16 @@ fun deleteBakedGood() {
 }
 
 private fun readOrderDetails(): CustomerOrder? {
-    print("Customer name: ")
-    val customerName = readlnOrNull()?.trim().orEmpty()
-
+    val customerName = readNextLine("Customer name: ")?.trim().orEmpty()
     if (customerName.isBlank()) {
         println("Please enter a customer name")
         return null
     }
 
-    print("Collection date (YYYY-MM-DD): ")
-    val dateInput = readlnOrNull()?.trim().orEmpty()
+    val collectionDate = readValidCollectionDate("Collection date (YYYY-MM-DD): ") ?:
+    return null
 
-    // Convert the input to a date and show an error if it is invalid.
-    val collectionDate = try {
-        LocalDate.parse(dateInput)
-    } catch (e: DateTimeParseException) { // Catches invalid dates entered by the user
-        println("Enter a valid collection date, e.g. 2026-12-10")
-        return null
-    }
-
-    print("Status: ")
-    val status = readlnOrNull()?.trim().orEmpty()
+    val status = readNextLine("Status: ")?.trim().orEmpty()
 
     if (status.isBlank()) {
         println("Please enter a status")
@@ -160,8 +145,7 @@ fun listOrders() {
 fun editOrder() {
     listOrders()
 
-    print("Enter order ID to edit: ")
-    val id = readlnOrNull()?.trim()?.toIntOrNull()
+    val id = readNextInt("Enter order ID to edit: ")
 
     if (id == null) {
         println("Invalid ID")
@@ -180,8 +164,7 @@ fun editOrder() {
 fun deleteOrder() {
     listOrders()
 
-    print("Enter order ID to delete: ")
-    val id = readlnOrNull()?.trim()?.toIntOrNull()
+    val id = readNextInt("Enter order ID to delete: ")
 
     if (id == null) {
         println("Invalid ID")
