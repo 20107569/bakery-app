@@ -1,6 +1,9 @@
 package service
 
 import model.BakedGood
+import io.github.oshai.kotlinlogging.KotlinLogging
+
+private val logger = KotlinLogging.logger {}
 
 class BakedGoodService {
     private val bakedGoods = ArrayList<BakedGood>()
@@ -28,7 +31,15 @@ class BakedGoodService {
     }
 
     fun deleteBakedGood(id: Int): Boolean {
-        return bakedGoods.removeIf { it.id == id }
+        val removed = bakedGoods.removeIf { it.id == id }
+
+        if (removed) {
+            logger.info { "Deleted bake good with ID $id" }
+        } else {
+            logger.warn { "Baked good with ID $id not found for deletion" }
+        }
+
+        return removed
     }
 
 }

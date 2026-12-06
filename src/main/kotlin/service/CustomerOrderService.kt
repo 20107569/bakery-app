@@ -1,6 +1,9 @@
 package service
 
 import model.CustomerOrder
+import io.github.oshai.kotlinlogging.KotlinLogging
+
+private val logger = KotlinLogging.logger {}
 
 class CustomerOrderService {
     private val orders = ArrayList<CustomerOrder>()
@@ -28,6 +31,14 @@ class CustomerOrderService {
     }
 
     fun deleteOrder(id: Int): Boolean {
-        return orders.removeIf { it.id == id }
+        val removed = orders.removeIf { it.id == id }
+
+        if (removed) {
+            logger.info { "Deleted customer order with ID $id" }
+        } else {
+            logger.warn { "Customer order with ID $id not found for deletion" }
+        }
+
+        return removed
     }
 }
