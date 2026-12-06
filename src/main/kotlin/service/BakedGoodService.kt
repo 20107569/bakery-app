@@ -34,7 +34,7 @@ class BakedGoodService {
         val removed = bakedGoods.removeIf { it.id == id }
 
         if (removed) {
-            logger.info { "Deleted bake good with ID $id" }
+            logger.info { "Deleted baked good with ID $id" }
         } else {
             logger.warn { "Baked good with ID $id not found for deletion" }
         }
