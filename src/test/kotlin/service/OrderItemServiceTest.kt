@@ -70,4 +70,61 @@ class OrderItemServiceTest {
             )
         }
     }
+
+    @Nested
+    inner class UpdateQuantity {
+        @Test
+        fun `updating an existing order item changes its stored quantity`() {
+            orderItemService.addBakedGoodToOrder(2, 0, 6)
+
+            val updated = orderItemService.updateQuantity(2, 0, 4)
+
+            assertTrue(updated)
+            val retrieved = orderItemService.getItemsForOrder(2).single()
+            assertEquals(4, retrieved.quantity)
+        }
+
+        @Test
+        fun `updating a baked good that is not on the order returns false`() {
+            orderItemService.addBakedGoodToOrder(2, 0, 6)
+
+            assertFalse(orderItemService.updateQuantity(2, 1, 4))
+        }
+
+        @Test
+        fun `updating with an invalid quantity returns false and keeps the original quantity`() {
+            orderItemService.addBakedGoodToOrder(2, 0, 6)
+
+            assertFalse(orderItemService.updateQuantity(2, 0, 0))
+            assertFalse(orderItemService.updateQuantity(2, 0, -1))
+
+            val retrieved = orderItemService.getItemsForOrder(2).single()
+            assertEquals(6, retrieved.quantity)
+        }
+    }
+
+    @Nested
+    inner class RemoveItems {
+        @Test
+        fun `removing a baked good from one order leaves it on the other order`() {
+            orderItemService.addBakedGoodToOrder(2, 0, 6)
+            orderItemService.addBakedGoodToOrder(3, 0, 4)
+
+            val removed = orderItemService.removeBakedGoodFromOrder(2, 0)
+
+            assertTrue(removed)
+            assertTrue(orderItemService.getItemsForOrder(2).isEmpty())
+            assertEquals(
+                listOf(OrderItem(3, 0, 4)),
+                orderItemService.getItemsForOrder(3)
+            )
+        }
+
+        @Test
+        fun `removing a baked good that is not on the order returns false`() {
+            orderItemService.addBakedGoodToOrder(2, 0, 6)
+
+            assertFalse(orderItemService.removeBakedGoodFromOrder(2, 1))
+        }
+    }
 }
