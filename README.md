@@ -1,17 +1,14 @@
 # Bake Box
 
-A Kotlin console app for managing baked goods.
+A Kotlin console app for managing baked goods and customer orders.
 
-## Features
+### V1.0
 
-- Add a baked good 
-- List all baked goods
-- Edit a baked good 
-- Delete a baked good 
-- Add a customer order 
-- List all customer orders 
-- Edit a customer order
-- Delete a customer order
+- Add, list, edit and delete baked goods
+- Add, list, edit and delete customer orders
+- Record a customer name, collection date and status for each order
+- Use helpers for user input and validation
+- Unit testing using JUnit 5
 
 ## Technology Used
 
