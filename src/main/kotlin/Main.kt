@@ -5,11 +5,15 @@ import model.CustomerOrder
 import utils.readNextInt
 import utils.readNextLine
 import utils.readValidCollectionDate
+import io.github.oshai.kotlinlogging.KotlinLogging
 
 val bakedGoodService = BakedGoodService()
 val customerOrderService = CustomerOrderService()
+private val logger = KotlinLogging.logger {}
+
 
 fun main() {
+    logger.info { "Bake Box Started" }
     runMenu()
 }
 
@@ -47,7 +51,8 @@ fun runMenu() {
             6 -> listOrders()
             7 -> editOrder()
             8 -> deleteOrder()
-            0 -> println("Exiting Bake Box")
+            0 -> logger.info { "Bake Box Exiting" }
+
             else -> println("Invalid Option")
         }
     } while (input != 0)
