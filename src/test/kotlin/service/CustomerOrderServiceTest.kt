@@ -1,16 +1,17 @@
 package service
 
 import model.CustomerOrder
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
-import java.time.LocalDate
 import persistence.XMLSerializer
 import java.io.File
+import java.time.LocalDate
 
 class CustomerOrderServiceTest {
-
     private lateinit var emptyOrderService: CustomerOrderService
     private lateinit var populatedOrderService: CustomerOrderService
     private lateinit var firstOrder: CustomerOrder
@@ -32,7 +33,6 @@ class CustomerOrderServiceTest {
 
     @Nested
     inner class AddOrders {
-
         @Test
         fun `adding an order to an empty service stores its details`() {
             emptyOrderService.addOrder(newOrder)
@@ -56,14 +56,13 @@ class CustomerOrderServiceTest {
         fun `adding multiple orders assigns each a different ID`() {
             val orders = populatedOrderService.getOrders()
 
-            assertEquals(0, orders[0].id)
-            assertEquals(1, orders[1].id)
+            assertEquals(1, orders[0].id)
+            assertEquals(2, orders[1].id)
         }
     }
 
     @Nested
     inner class GetOrders {
-
         @Test
         fun `getOrders returns an empty list when the service is empty`() {
             assertTrue(emptyOrderService.getOrders().isEmpty())
@@ -77,12 +76,11 @@ class CustomerOrderServiceTest {
 
     @Nested
     inner class UpdateOrders {
-
         @Test
         fun `updating an existing order changes its stored values`() {
             val updated = CustomerOrder(1, "Sean Murphy", LocalDate.of(2026, 12, 15), "Collected")
 
-            populatedOrderService.updateOrder(1, updated)
+            populatedOrderService.updateOrder(secondOrder.id, updated)
 
             val retrieved = populatedOrderService.getOrders()[1]
             assertEquals("Sean Murphy", retrieved.customerName)
@@ -117,16 +115,15 @@ class CustomerOrderServiceTest {
 
         @Test
         fun `updating an existing order preserves its ID`() {
-            populatedOrderService.updateOrder(1, newOrder)
+            populatedOrderService.updateOrder(secondOrder.id, newOrder)
 
             val retrieved = populatedOrderService.getOrders()[1]
-            assertEquals(1, retrieved.id)
+            assertEquals(secondOrder.id, retrieved.id)
         }
     }
 
     @Nested
     inner class DeleteOrders {
-
         @Test
         fun `deleting an existing order removes only that order`() {
             assertTrue(populatedOrderService.deleteOrder(firstOrder.id))
@@ -147,7 +144,6 @@ class CustomerOrderServiceTest {
 
     @Nested
     inner class SearchOrders {
-
         @Test
         fun `searchOrdersByCustomerName finds a partial match`() {
             val result = populatedOrderService.searchOrdersByCustomerName("oif")
@@ -193,7 +189,6 @@ class CustomerOrderServiceTest {
 
     @Nested
     inner class FilterOrdersByCollectionDate {
-
         @Test
         fun `getOrdersByCollectionDate returns all orders for the selected date`() {
             val date = firstOrder.collectionDate
@@ -222,7 +217,6 @@ class CustomerOrderServiceTest {
 
     @Nested
     inner class PersistenceTests {
-
         @Test
         fun `saving and loading an empty order collection in XML returns an empty list`() {
             val file = File("customer-orders-test.xml")
@@ -256,9 +250,8 @@ class CustomerOrderServiceTest {
             // Check that IDs, customer names, collection dates and statuses were preserved
             assertEquals(
                 storingOrders.getOrders(),
-                loadedOrders.getOrders()
+                loadedOrders.getOrders(),
             )
         }
     }
-
 }

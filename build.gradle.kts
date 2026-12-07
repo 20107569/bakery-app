@@ -1,5 +1,11 @@
 plugins {
     kotlin("jvm") version "2.4.10"
+    // Plugin for Dokka - KDoc generating tool
+    id("org.jetbrains.dokka") version "2.2.0"
+    jacoco
+    // Plugin for Ktlint
+    id("org.jlleitschuh.gradle.ktlint") version "14.0.1"
+    application
 }
 
 group = "ie.setu"
@@ -19,6 +25,8 @@ dependencies {
     implementation("tools.jackson.core:jackson-databind:3.1.4")
     implementation("tools.jackson.module:jackson-module-kotlin:3.1.4")
     implementation("tools.jackson.dataformat:jackson-dataformat-xml:3.1.4")
+    // For generating a Dokka Site from KDoc
+    implementation("org.jetbrains.dokka:dokka-gradle-plugin:2.2.0")
 }
 
 kotlin {
@@ -27,4 +35,13 @@ kotlin {
 
 tasks.test {
     useJUnitPlatform()
+    // report is always generated after tests run
+    finalizedBy(tasks.jacocoTestReport)
 }
+
+ktlint {
+    version.set("1.8.0")
+}
+
+
+

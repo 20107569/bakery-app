@@ -1,7 +1,9 @@
 package service
 
 import model.OrderItem
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -24,7 +26,7 @@ class OrderItemServiceTest {
 
             assertEquals(
                 listOf(OrderItem(2, 0, 6)),
-                orderItemService.getItemsForOrder(2)
+                orderItemService.getItemsForOrder(2),
             )
         }
 
@@ -35,7 +37,7 @@ class OrderItemServiceTest {
             assertFalse(orderItemService.addBakedGoodToOrder(2, 0, 3))
             assertEquals(
                 listOf(OrderItem(2, 0, 6)),
-                orderItemService.getItemsForOrder(2)
+                orderItemService.getItemsForOrder(2),
             )
         }
 
@@ -64,11 +66,11 @@ class OrderItemServiceTest {
 
             assertEquals(
                 listOf(OrderItem(2, 0, 6), OrderItem(2, 1, 1)),
-                orderItemService.getItemsForOrder(2)
+                orderItemService.getItemsForOrder(2),
             )
             assertEquals(
                 listOf(OrderItem(3, 0, 4)),
-                orderItemService.getItemsForOrder(3)
+                orderItemService.getItemsForOrder(3),
             )
         }
     }
@@ -118,7 +120,7 @@ class OrderItemServiceTest {
             assertTrue(orderItemService.getItemsForOrder(2).isEmpty())
             assertEquals(
                 listOf(OrderItem(3, 0, 4)),
-                orderItemService.getItemsForOrder(3)
+                orderItemService.getItemsForOrder(3),
             )
         }
 
@@ -167,7 +169,6 @@ class OrderItemServiceTest {
 
     @Nested
     inner class PersistenceTests {
-
         @Test
         fun `saving and loading an empty order collection in XML returns an empty list`() {
             val file = File("ordersitems-test.xml")
@@ -202,13 +203,12 @@ class OrderItemServiceTest {
             // Check that each order still has the correct baked goods and quantities
             assertEquals(
                 listOf(OrderItem(2, 0, 3), OrderItem(2, 1, 2)),
-                loadedItems.getItemsForOrder(2)
+                loadedItems.getItemsForOrder(2),
             )
             assertEquals(
                 listOf(OrderItem(3, 0, 4)),
-                loadedItems.getItemsForOrder(3)
+                loadedItems.getItemsForOrder(3),
             )
         }
     }
-
 }

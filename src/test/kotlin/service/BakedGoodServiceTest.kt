@@ -2,7 +2,9 @@ package service
 
 import model.BakedGood
 import org.junit.jupiter.api.AfterEach
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -10,7 +12,6 @@ import persistence.XMLSerializer
 import java.io.File
 
 class BakedGoodServiceTest {
-
     private lateinit var emptyBakedGoodService: BakedGoodService
     private lateinit var populatedBakedGoodService: BakedGoodService
     private lateinit var brownie: BakedGood
@@ -37,7 +38,6 @@ class BakedGoodServiceTest {
 
     @Nested
     inner class AddBakedGoods {
-
         @Test
         fun `adding a baked good to an empty service stores its name`() {
             emptyBakedGoodService.addBakedGood(muffin)
@@ -57,14 +57,13 @@ class BakedGoodServiceTest {
         fun `adding multiple baked goods assigns each a different ID`() {
             val bakedGoods = populatedBakedGoodService.getBakedGoods()
 
-            assertEquals(0, bakedGoods[0].id)
-            assertEquals(1, bakedGoods[1].id)
+            assertEquals(1, bakedGoods[0].id)
+            assertEquals(2, bakedGoods[1].id)
         }
     }
 
     @Nested
     inner class GetBakedGoods {
-
         @Test
         fun `getBakedGoods returns an empty list when the service is empty`() {
             assertTrue(emptyBakedGoodService.getBakedGoods().isEmpty())
@@ -78,16 +77,19 @@ class BakedGoodServiceTest {
 
     @Nested
     inner class UpdateBakedGoods {
-
         @Test
         fun `updating an existing baked good changes its name`() {
-            val updated = populatedBakedGoodService.updateBakedGood(
-                brownie.id, "Chocolate Brownie"
-            )
+            val updated =
+                populatedBakedGoodService.updateBakedGood(
+                    brownie.id,
+                    "Chocolate Brownie",
+                )
 
             assertTrue(updated)
-            val bakedGood = populatedBakedGoodService.getBakedGoods()
-                .first { it.id == brownie.id }
+            val bakedGood =
+                populatedBakedGoodService
+                    .getBakedGoods()
+                    .first { it.id == brownie.id }
             assertEquals("Chocolate Brownie", bakedGood.name)
         }
 
@@ -98,14 +100,13 @@ class BakedGoodServiceTest {
             assertFalse(updated)
             assertEquals(
                 listOf("Brownie", "Scone"),
-                populatedBakedGoodService.getBakedGoods().map { it.name }
+                populatedBakedGoodService.getBakedGoods().map { it.name },
             )
         }
     }
 
     @Nested
     inner class DeleteBakedGoods {
-
         @Test
         fun `deleting an existing baked good returns true`() {
             assertTrue(populatedBakedGoodService.deleteBakedGood(brownie.id))
@@ -151,7 +152,6 @@ class BakedGoodServiceTest {
 
     @Nested
     inner class PersistenceTests {
-
         @Test
         fun `saving and loading an empty collection in XML returns an empty list`() {
             val file = File("bakedgoods-test.xml")
@@ -184,7 +184,7 @@ class BakedGoodServiceTest {
             // Compare both lists to check that the IDs and names were preserved
             assertEquals(
                 storingBakedGoods.getBakedGoods(),
-                loadedBakedGoods.getBakedGoods()
+                loadedBakedGoods.getBakedGoods(),
             )
         }
     }
