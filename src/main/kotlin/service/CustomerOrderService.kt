@@ -11,9 +11,10 @@ class CustomerOrderService (serializerType: Serializer) {
     private val serializer: Serializer = serializerType
     private var orders = ArrayList<CustomerOrder>()
     private var lastId = 0
+    private fun getId(): Int = lastId++
 
     fun addOrder(order: CustomerOrder) {
-        order.id = lastId++
+        order.id = getId()
         orders.add(order)
     }
 

@@ -1,9 +1,11 @@
 package service
 
 import model.OrderItem
+import persistence.Serializer
 
-class OrderItemService {
-    private val orderItems = ArrayList<OrderItem>()
+class OrderItemService (serializerType: Serializer) {
+    private val serializer: Serializer = serializerType
+    private var orderItems = ArrayList<OrderItem>()
 
     fun addBakedGoodToOrder(orderId: Int, bakedGoodId: Int, quantity: Int): Boolean {
         if (quantity < 1) {
@@ -71,5 +73,15 @@ class OrderItemService {
         }
 
         return totals
+    }
+
+    fun load() {
+        val array = serializer.read(Array<OrderItem>::class.java)
+        orderItems = array.toCollection(ArrayList())
+    }
+
+    //@Throws(Exception::class)
+    fun store() {
+        serializer.write(orderItems)
     }
 }

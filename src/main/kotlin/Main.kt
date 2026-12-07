@@ -12,7 +12,7 @@ import java.io.File
 
 val bakedGoodService = BakedGoodService(XMLSerializer(File("bakedgoods.xml")))
 val customerOrderService = CustomerOrderService(XMLSerializer(File("customerorders.xml")))
-val orderItemService = OrderItemService()
+val orderItemService = OrderItemService(XMLSerializer(File("orderitems.xml")))
 private val logger = KotlinLogging.logger {}
 
 
