@@ -6,6 +6,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
+import persistence.XMLSerializer
+import java.io.File
 
 class CustomerOrderServiceTest {
 
@@ -21,8 +23,8 @@ class CustomerOrderServiceTest {
         secondOrder = CustomerOrder(0, "Sean", LocalDate.of(2026, 12, 11), "Ready")
         newOrder = CustomerOrder(0, "Niamh", LocalDate.of(2026, 12, 12), "Pending")
 
-        emptyOrderService = CustomerOrderService()
-        populatedOrderService = CustomerOrderService()
+        emptyOrderService = CustomerOrderService(XMLSerializer(File("customerorders.xml")))
+        populatedOrderService = CustomerOrderService(XMLSerializer(File("customerorders.xml")))
 
         populatedOrderService.addOrder(firstOrder)
         populatedOrderService.addOrder(secondOrder)
@@ -215,6 +217,47 @@ class CustomerOrderServiceTest {
             val result = emptyOrderService.getOrdersByCollectionDate(firstOrder.collectionDate)
 
             assertTrue(result.isEmpty())
+        }
+    }
+
+    @Nested
+    inner class PersistenceTests {
+
+        @Test
+        fun `saving and loading an empty order collection in XML returns an empty list`() {
+            val file = File("customer-orders-test.xml")
+
+            // Save an empty collection to the XML test file
+            val storingOrders = CustomerOrderService(XMLSerializer(file))
+            storingOrders.store()
+
+            // Load the empty XML file into a new object
+            val loadedOrders = CustomerOrderService(XMLSerializer(file))
+            loadedOrders.load()
+
+            // Check that the loaded collection is empty
+            assertEquals(0, loadedOrders.getOrders().size)
+        }
+
+        @Test
+        fun `saving and loading customer orders in XML preserves their data`() {
+            val file = File("customerorders-test.xml")
+
+            // Save two customer orders to the XML test file
+            val storingOrders = CustomerOrderService(XMLSerializer(file))
+            storingOrders.addOrder(firstOrder.copy())
+            storingOrders.addOrder(secondOrder.copy())
+            storingOrders.store()
+
+            // Load the saved orders into a different collection
+            val loadedOrders = CustomerOrderService(XMLSerializer(file))
+            loadedOrders.load()
+
+            // Check that IDs, customer names, collection dates and statuses were preserved
+            assertEquals(
+                storingOrders.getOrders(),
+                loadedOrders.getOrders()
+            )
         }
     }
 

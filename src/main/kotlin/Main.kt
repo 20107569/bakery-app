@@ -7,10 +7,12 @@ import utils.readNextInt
 import utils.readNextLine
 import utils.readValidCollectionDate
 import io.github.oshai.kotlinlogging.KotlinLogging
+import persistence.XMLSerializer
+import java.io.File
 
-val bakedGoodService = BakedGoodService()
-val customerOrderService = CustomerOrderService()
-val orderItemService = OrderItemService()
+val bakedGoodService = BakedGoodService(XMLSerializer(File("bakedgoods.xml")))
+val customerOrderService = CustomerOrderService(XMLSerializer(File("customerorders.xml")))
+val orderItemService = OrderItemService(XMLSerializer(File("orderitems.xml")))
 private val logger = KotlinLogging.logger {}
 
 

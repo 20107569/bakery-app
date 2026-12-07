@@ -5,13 +5,15 @@ import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import persistence.XMLSerializer
+import java.io.File
 
 class OrderItemServiceTest {
     private lateinit var orderItemService: OrderItemService
 
     @BeforeEach
     fun setUp() {
-        orderItemService = OrderItemService()
+        orderItemService = OrderItemService(XMLSerializer(File("orderitems.xml")))
     }
 
     @Nested
@@ -162,4 +164,51 @@ class OrderItemServiceTest {
             assertTrue(result.isEmpty())
         }
     }
+
+    @Nested
+    inner class PersistenceTests {
+
+        @Test
+        fun `saving and loading an empty order collection in XML returns an empty list`() {
+            val file = File("ordersitems-test.xml")
+
+            // Save an empty collection to the XML test file
+            val storingItems = OrderItemService(XMLSerializer(file))
+            storingItems.store()
+
+            // Load the empty XML file into a new object
+            val loadedItems = OrderItemService(XMLSerializer(file))
+            loadedItems.load()
+
+            // Check that the loaded collection is empty
+            assertEquals(0, loadedItems.getItemsForOrder(2).size)
+        }
+
+        @Test
+        fun `saving and loading order items in XML preserves their data`() {
+            val file = File("orderitems-test.xml")
+
+            // Save two items to the XML test file
+            val storingItems = OrderItemService(XMLSerializer(file))
+            storingItems.addBakedGoodToOrder(2, 0, 3)
+            storingItems.addBakedGoodToOrder(2, 1, 2)
+            storingItems.addBakedGoodToOrder(3, 0, 4)
+            storingItems.store()
+
+            // Load the saved items into a different collection
+            val loadedItems = OrderItemService(XMLSerializer(file))
+            loadedItems.load()
+
+            // Check that each order still has the correct baked goods and quantities
+            assertEquals(
+                listOf(OrderItem(2, 0, 3), OrderItem(2, 1, 2)),
+                loadedItems.getItemsForOrder(2)
+            )
+            assertEquals(
+                listOf(OrderItem(3, 0, 4)),
+                loadedItems.getItemsForOrder(3)
+            )
+        }
+    }
+
 }

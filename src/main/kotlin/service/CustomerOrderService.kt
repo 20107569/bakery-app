@@ -3,15 +3,18 @@ package service
 import model.CustomerOrder
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.time.LocalDate
+import persistence.Serializer
 
 private val logger = KotlinLogging.logger {}
 
-class CustomerOrderService {
-    private val orders = ArrayList<CustomerOrder>()
+class CustomerOrderService (serializerType: Serializer) {
+    private val serializer: Serializer = serializerType
+    private var orders = ArrayList<CustomerOrder>()
     private var lastId = 0
+    private fun getId(): Int = lastId++
 
     fun addOrder(order: CustomerOrder) {
-        order.id = lastId++
+        order.id = getId()
         orders.add(order)
     }
 
@@ -55,4 +58,15 @@ class CustomerOrderService {
 
         return removed
     }
+
+    fun load() {
+        val array = serializer.read(Array<CustomerOrder>::class.java)
+        orders = array.toCollection(ArrayList())
+    }
+
+    //@Throws(Exception::class)
+    fun store() {
+        serializer.write(orders)
+    }
+
 }

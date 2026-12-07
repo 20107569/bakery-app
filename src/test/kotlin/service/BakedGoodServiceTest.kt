@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import persistence.XMLSerializer
+import java.io.File
 
 class BakedGoodServiceTest {
 
@@ -21,8 +23,8 @@ class BakedGoodServiceTest {
         scone = BakedGood(0, "Scone")
         muffin = BakedGood(0, "Muffin")
 
-        emptyBakedGoodService = BakedGoodService()
-        populatedBakedGoodService = BakedGoodService()
+        emptyBakedGoodService = BakedGoodService(XMLSerializer(File("bakedgoods.xml")))
+        populatedBakedGoodService = BakedGoodService(XMLSerializer(File("bakedgoods.xml")))
 
         populatedBakedGoodService.addBakedGood(brownie)
         populatedBakedGoodService.addBakedGood(scone)
@@ -144,6 +146,46 @@ class BakedGoodServiceTest {
             populatedBakedGoodService.deleteBakedGood(brownie.id)
 
             assertTrue(populatedBakedGoodService.getBakedGoods().any { it.id == idToKeep })
+        }
+    }
+
+    @Nested
+    inner class PersistenceTests {
+
+        @Test
+        fun `saving and loading an empty collection in XML returns an empty list`() {
+            val file = File("bakedgoods-test.xml")
+            // Save an empty collection to the XML test file
+            val storingBakedGoods = BakedGoodService(XMLSerializer(file))
+            storingBakedGoods.store()
+
+            // Loading the empty XML file into a new object
+            val loadedBakedGoods = BakedGoodService(XMLSerializer(file))
+            loadedBakedGoods.load()
+
+            // Check that the loaded collection is empty
+            assertEquals(0, loadedBakedGoods.getBakedGoods().size)
+        }
+
+        @Test
+        fun `saving and loading baked goods in XML preserves their data`() {
+            val file = File("bakedgoods-test.xml")
+            // Save three baked goods to the XML test file
+            val storingBakedGoods = BakedGoodService(XMLSerializer(file))
+            storingBakedGoods.addBakedGood(brownie.copy())
+            storingBakedGoods.addBakedGood(scone.copy())
+            storingBakedGoods.addBakedGood(muffin.copy())
+            storingBakedGoods.store()
+
+            // Load the saved baked goods into a different collection
+            val loadedBakedGoods = BakedGoodService(XMLSerializer(file))
+            loadedBakedGoods.load()
+
+            // Compare both lists to check that the IDs and names were preserved
+            assertEquals(
+                storingBakedGoods.getBakedGoods(),
+                loadedBakedGoods.getBakedGoods()
+            )
         }
     }
 }
