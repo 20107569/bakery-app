@@ -1,6 +1,7 @@
 import model.BakedGood
 import service.BakedGoodService
 import service.CustomerOrderService
+import service.OrderItemService
 import model.CustomerOrder
 import utils.readNextInt
 import utils.readNextLine
@@ -9,6 +10,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 
 val bakedGoodService = BakedGoodService()
 val customerOrderService = CustomerOrderService()
+val orderItemService = OrderItemService()
 private val logger = KotlinLogging.logger {}
 
 
@@ -19,21 +21,29 @@ fun main() {
 
 fun mainMenu(): Int {
     print("""
-         > ----------------------------------
-         > |            BAKE BOX            |
-         > ----------------------------------
-         > |   1) Add a baked good          |
-         > |   2) List all baked goods      |
-         > |   3) Edit a baked good         |
-         > |   4) Delete a baked good       |
-         > ----------------------------------
-         > |   5) Add a customer order      |
-         > |   6) List all customer orders  |
-         > |   7) Edit a customer order     |
-         > |   8) Delete a customer order   |
-         > ----------------------------------
-         > |   0) Exit                      |
-         > ----------------------------------
+         > -------------------------------------------
+         > |               BAKE BOX                  |
+         > -------------------------------------------
+         > | BAKED GOODS                             |
+         > |   1) Add a baked good                   |
+         > |   2) List all baked goods               |
+         > |   3) Edit a baked good                  |
+         > |   4) Delete a baked good                |
+         > |                                         |
+         > | CUSTOMER ORDERS                         |
+         > |   5) Add a customer order               |
+         > |   6) List all customer orders           |
+         > |   7) Edit a customer order              |
+         > |   8) Delete a customer order            |
+         > |                                         |
+         > | ORDER ITEMS                             |
+         > |   9) Add a baked good to an order       |
+         > |   10) List all baked goods on an order  |
+         > |   11) Update a baked good quantity      |
+         > |   12) Remove a baked good from an order |
+         > -------------------------------------------
+         > |   0) Exit                               |
+         > -------------------------------------------
          > """.trimMargin(">"))
     return readNextInt("==>>") ?: -1
 }
@@ -51,6 +61,10 @@ fun runMenu() {
             6 -> listOrders()
             7 -> editOrder()
             8 -> deleteOrder()
+            9 -> addBakedGoodToOrder()
+            10 -> viewOrderItems()
+            11 -> updateOrderItemQuantity()
+            12 -> removeBakedGoodFromOrder()
             0 -> logger.info { "Bake Box Exiting" }
 
             else -> println("Invalid Option")
@@ -180,5 +194,85 @@ fun deleteOrder() {
         println("Customer order deleted")
     } else {
         println("Customer order not found")
+    }
+}
+
+private fun readExistingOrderId(): Int? {
+    val orderId = readNextInt("Enter order ID: ") ?: return null
+
+    if (customerOrderService.getOrders().none { it.id == orderId }) {
+        println("Customer order not found")
+        return null
+    }
+
+    return orderId
+}
+
+fun addBakedGoodToOrder() {
+    listOrders()
+    val orderId = readExistingOrderId() ?: return
+
+    listBakedGoods()
+    val bakedGoodId = readNextInt("Enter baked good ID: ") ?: return
+    if (bakedGoodService.getBakedGoods().none { it.id == bakedGoodId }) {
+        println("Baked good not found")
+        return
+    }
+
+    val quantity = readNextInt("Enter quantity: ") ?: return
+    if (quantity < 1) {
+        println("Quantity must be at least 1")
+        return
+    }
+
+    if (orderItemService.addBakedGoodToOrder(orderId, bakedGoodId, quantity)) {
+        println("Baked good added to order")
+    } else {
+        println("That baked good is already on this order")
+    }
+}
+
+fun viewOrderItems() {
+    val orderId = readExistingOrderId() ?: return
+    val items = orderItemService.getItemsForOrder(orderId)
+
+    if (items.isEmpty()) {
+        println("This order has no baked goods")
+        return
+    }
+
+    val bakedGoods = bakedGoodService.getBakedGoods()
+    items.forEach { item ->
+        val bakedGood = bakedGoods.find { it.id == item.bakedGoodId }
+        val name = bakedGood?.name ?: "Deleted baked good"
+        println("${item.bakedGoodId} - $name x ${item.quantity}")
+    }
+}
+
+fun updateOrderItemQuantity() {
+    val orderId = readExistingOrderId() ?: return
+    val bakedGoodId = readNextInt("Enter baked good ID: ") ?: return
+    val quantity = readNextInt("Enter new quantity: ") ?: return
+
+    if (quantity < 1) {
+        println("Quantity must be at least 1")
+        return
+    }
+
+    if (orderItemService.updateQuantity(orderId, bakedGoodId, quantity)) {
+        println("Quantity updated")
+    } else {
+        println("That baked good is not on this order")
+    }
+}
+
+fun removeBakedGoodFromOrder() {
+    val orderId = readExistingOrderId() ?: return
+    val bakedGoodId = readNextInt("Enter baked good ID: ") ?: return
+
+    if (orderItemService.removeBakedGoodFromOrder(orderId, bakedGoodId)) {
+        println("Baked good removed from order")
+    } else {
+        println("That baked good is not on this order")
     }
 }
