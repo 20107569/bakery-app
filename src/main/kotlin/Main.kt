@@ -9,6 +9,8 @@ import utils.readNextInt
 import utils.readNextLine
 import utils.readValidCollectionDate
 import java.io.File
+import utils.printError
+import utils.printSuccess
 
 /** Manages baked goods, saved to and loaded from `bakedgoods.xml`. */
 val bakedGoodService = BakedGoodService(XMLSerializer(File("bakedgoods.xml")))
@@ -112,7 +114,7 @@ fun addBakedGood() {
 
     bakedGoodService.addBakedGood(BakedGood(0, name))
 
-    println("Baked good added")
+    printSuccess("Baked good added")
 }
 
 /**
@@ -131,7 +133,7 @@ fun editBakedGood() {
     val id = readNextInt("Enter ID to edit: ")
 
     if (id == null) {
-        println("Invalid ID")
+        printError("Invalid ID")
         return
     }
 
@@ -142,9 +144,9 @@ fun editBakedGood() {
     }
 
     if (bakedGoodService.updateBakedGood(id, newName)) {
-        println("Baked good updated")
+        printSuccess("Baked good updated")
     } else {
-        println("Baked good not found")
+        printError("Baked good not found")
     }
 }
 
@@ -157,14 +159,14 @@ fun deleteBakedGood() {
     val id = readNextInt("Enter ID to delete: ")
 
     if (id == null) {
-        println("Invalid ID")
+        printError("Invalid ID")
         return
     }
 
     if (bakedGoodService.deleteBakedGood(id)) {
-        println("Baked good deleted")
+        printSuccess("Baked good deleted")
     } else {
-        println("Baked good not found")
+        printError("Baked good not found")
     }
 }
 
@@ -201,7 +203,7 @@ fun addOrder() {
     val order = readOrderDetails() ?: return
 
     customerOrderService.addOrder(order)
-    println("Customer order added")
+    printSuccess("Customer order added")
 }
 
 /**
@@ -289,16 +291,16 @@ fun editOrder() {
     val id = readNextInt("Enter order ID to edit: ")
 
     if (id == null) {
-        println("Invalid ID")
+        printError("Invalid ID")
         return
     }
 
     val updated = readOrderDetails() ?: return
 
     if (customerOrderService.updateOrder(id, updated)) {
-        println("Customer order updated")
+        printSuccess("Customer order updated")
     } else {
-        println("Customer order not found")
+        printError("Customer order not found")
     }
 }
 
@@ -311,14 +313,14 @@ fun deleteOrder() {
     val id = readNextInt("Enter order ID to delete: ")
 
     if (id == null) {
-        println("Invalid ID")
+        printError("Invalid ID")
         return
     }
 
     if (customerOrderService.deleteOrder(id)) {
-        println("Customer order deleted")
+        printSuccess("Customer order deleted")
     } else {
-        println("Customer order not found")
+        printError("Customer order not found")
     }
 }
 
@@ -348,20 +350,20 @@ fun addBakedGoodToOrder() {
     listBakedGoods()
     val bakedGoodId = readNextInt("Enter baked good ID: ") ?: return
     if (bakedGoodService.getBakedGoods().none { it.id == bakedGoodId }) {
-        println("Baked good not found")
+        printError("Baked good not found")
         return
     }
 
     val quantity = readNextInt("Enter quantity: ") ?: return
     if (quantity < 1) {
-        println("Quantity must be at least 1")
+        printError("Quantity must be at least 1")
         return
     }
 
     if (orderItemService.addBakedGoodToOrder(orderId, bakedGoodId, quantity)) {
-        println("Baked good added to order")
+        printSuccess("Baked good added to order")
     } else {
-        println("That baked good is already on this order")
+        printError("That baked good is already on this order")
     }
 }
 
@@ -394,14 +396,14 @@ fun updateOrderItemQuantity() {
     val quantity = readNextInt("Enter new quantity: ") ?: return
 
     if (quantity < 1) {
-        println("Quantity must be at least 1")
+        printError("Quantity must be at least 1")
         return
     }
 
     if (orderItemService.updateQuantity(orderId, bakedGoodId, quantity)) {
-        println("Quantity updated")
+        printSuccess("Quantity updated")
     } else {
-        println("That baked good is not on this order")
+        printError("That baked good is not on this order")
     }
 }
 
@@ -413,9 +415,9 @@ fun removeBakedGoodFromOrder() {
     val bakedGoodId = readNextInt("Enter baked good ID: ") ?: return
 
     if (orderItemService.removeBakedGoodFromOrder(orderId, bakedGoodId)) {
-        println("Baked good removed from order")
+        printSuccess("Baked good removed from order")
     } else {
-        println("That baked good is not on this order")
+        printError("That baked good is not on this order")
     }
 }
 
@@ -432,7 +434,7 @@ fun save() {
         bakedGoodService.store()
         customerOrderService.store()
         orderItemService.store()
-        println("Bakery data saved")
+        printSuccess("Bakery data saved")
     } catch (e: Exception) {
         System.err.println("Error writing to file: $e")
     }
@@ -447,7 +449,7 @@ fun load() {
         bakedGoodService.load()
         customerOrderService.load()
         orderItemService.load()
-        println("Bakery data loaded")
+        printSuccess("Bakery data loaded")
     } catch (e: Exception) {
         System.err.println("Error reading from file: $e")
     }
