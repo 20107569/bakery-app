@@ -10,6 +10,17 @@ A Kotlin console app for managing baked goods and customer orders.
 - Use helpers for user input and validation
 - Unit testing using JUnit 5
 
+### V2.0
+
+- V1.0 Features
+- Add existing baked goods to an order and set their quantities
+- View baked goods and quantities on an order
+- Update quantities on an order
+- Remove baked goods from an order
+- Unit testing of order item management using JUnit 5
+- Application logging for startup and exit
+- Logging for successful and failed delete attempts to delete baked good or customer orders
+
 ## Technology Used
 
 - Kotlin
