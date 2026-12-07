@@ -18,6 +18,15 @@ class CustomerOrderService {
         return orders
     }
 
+    fun searchOrdersByCustomerName(searchText: String) =
+        orders
+            .filter { order ->
+                order.customerName.contains(
+                    searchText,
+                    ignoreCase = true,
+                )
+            }
+
     fun updateOrder(id: Int, updated: CustomerOrder): Boolean {
         val index = orders.indexOfFirst { it.id == id }
 
