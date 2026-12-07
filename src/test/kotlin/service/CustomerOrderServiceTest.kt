@@ -56,8 +56,8 @@ class CustomerOrderServiceTest {
         fun `adding multiple orders assigns each a different ID`() {
             val orders = populatedOrderService.getOrders()
 
-            assertEquals(0, orders[0].id)
-            assertEquals(1, orders[1].id)
+            assertEquals(1, orders[0].id)
+            assertEquals(2, orders[1].id)
         }
     }
 
@@ -82,7 +82,7 @@ class CustomerOrderServiceTest {
         fun `updating an existing order changes its stored values`() {
             val updated = CustomerOrder(1, "Sean Murphy", LocalDate.of(2026, 12, 15), "Collected")
 
-            populatedOrderService.updateOrder(1, updated)
+            populatedOrderService.updateOrder(secondOrder.id, updated)
 
             val retrieved = populatedOrderService.getOrders()[1]
             assertEquals("Sean Murphy", retrieved.customerName)
@@ -117,10 +117,10 @@ class CustomerOrderServiceTest {
 
         @Test
         fun `updating an existing order preserves its ID`() {
-            populatedOrderService.updateOrder(1, newOrder)
+            populatedOrderService.updateOrder(secondOrder.id, newOrder)
 
             val retrieved = populatedOrderService.getOrders()[1]
-            assertEquals(1, retrieved.id)
+            assertEquals(secondOrder.id, retrieved.id)
         }
     }
 

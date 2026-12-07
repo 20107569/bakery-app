@@ -57,8 +57,8 @@ class BakedGoodServiceTest {
         fun `adding multiple baked goods assigns each a different ID`() {
             val bakedGoods = populatedBakedGoodService.getBakedGoods()
 
-            assertEquals(0, bakedGoods[0].id)
-            assertEquals(1, bakedGoods[1].id)
+            assertEquals(1, bakedGoods[0].id)
+            assertEquals(2, bakedGoods[1].id)
         }
     }
 
