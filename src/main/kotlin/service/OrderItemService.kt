@@ -47,4 +47,29 @@ class OrderItemService {
             it.orderId == orderId && it.bakedGoodId == bakedGoodId
         }
     }
+
+    /**
+     * Adds up the quantities of each baked good across the selected orders.
+     *
+     * For example, if order 2 has 3 brownies and order 3 has 4 brownies,
+     *  * `getBakingQuantities(listOf(2, 3))` returns the brownie ID mapped to 7.
+     *
+     * @param orderIds the IDs of the orders to include
+     * @return the total quantity for each baked good ID, or an empty map
+     *     if the selected orders contain no items or [orderIds] is empty
+     */
+
+    fun getBakingQuantities(orderIds: List<Int>): Map<Int, Int> {
+        // Baked good ID -> total quantity counted so far. Starts empty.
+        val totals = mutableMapOf<Int, Int>()
+
+        for (orderId in orderIds) {
+            for (orderItem in getItemsForOrder(orderId)) {
+                val totalSoFar = totals[orderItem.bakedGoodId] ?: 0
+                totals[orderItem.bakedGoodId] = totalSoFar + orderItem.quantity
+            }
+        }
+
+        return totals
+    }
 }
