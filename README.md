@@ -19,7 +19,7 @@ A Kotlin console app for managing baked goods and customer orders.
 - Remove baked goods from an order
 - Unit testing of order item management using JUnit 5
 - Application logging for startup and exit
-- Logging for successful and failed delete attempts to delete baked good or customer orders
+- Log successful and failed attempts to delete baked goods or customer orders
 
 ### V3.0
 
@@ -30,6 +30,14 @@ A Kotlin console app for managing baked goods and customer orders.
 - Add JUnit 5 tests
 - Add console menu options for searching, filtering, viewing the baking report, saving and loading
 
+### V4.0
+
+- V1.0, V2.0 and V3.0 features
+- Display success messages in green and errors in red using ANSI colours
+- Generate HTML test coverage reports with JaCoCo
+- Generate HTML documentation from KDoc comments with Dokka
+- Check and format Kotlin code with ktlint
+
 ## Technology Used
 
 - Kotlin
@@ -37,3 +45,8 @@ A Kotlin console app for managing baked goods and customer orders.
 - Gradle
 - JUnit 5
 - Git & GitHub
+- XML
+- kotlin-logging
+- Dokka
+- JaCoCo
+- ktlint
