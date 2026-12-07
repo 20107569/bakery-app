@@ -2,6 +2,7 @@ package service
 
 import model.CustomerOrder
 import io.github.oshai.kotlinlogging.KotlinLogging
+import java.time.LocalDate
 
 private val logger = KotlinLogging.logger {}
 
@@ -26,6 +27,10 @@ class CustomerOrderService {
                     ignoreCase = true,
                 )
             }
+
+    fun getOrdersByCollectionDate(date: LocalDate): List<CustomerOrder> =
+        orders
+            .filter { order -> order.collectionDate == date }
 
     fun updateOrder(id: Int, updated: CustomerOrder): Boolean {
         val index = orders.indexOfFirst { it.id == id }

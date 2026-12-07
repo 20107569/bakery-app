@@ -189,4 +189,33 @@ class CustomerOrderServiceTest {
         }
     }
 
+    @Nested
+    inner class FilterOrdersByCollectionDate {
+
+        @Test
+        fun `getOrdersByCollectionDate returns all orders for the selected date`() {
+            val date = firstOrder.collectionDate
+            val sameDayOrder = firstOrder.copy(id = 0, customerName = "Niamh Murphy")
+            populatedOrderService.addOrder(sameDayOrder)
+
+            val result = populatedOrderService.getOrdersByCollectionDate(date)
+
+            assertEquals(listOf(firstOrder, sameDayOrder), result)
+        }
+
+        @Test
+        fun `getOrdersByCollectionDate returns empty list when no dates match`() {
+            val result = populatedOrderService.getOrdersByCollectionDate(LocalDate.of(2026, 12, 20))
+
+            assertTrue(result.isEmpty())
+        }
+
+        @Test
+        fun `getOrdersByCollectionDate returns empty list when service is empty`() {
+            val result = emptyOrderService.getOrdersByCollectionDate(firstOrder.collectionDate)
+
+            assertTrue(result.isEmpty())
+        }
+    }
+
 }
