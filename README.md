@@ -21,6 +21,15 @@ A Kotlin console app for managing baked goods and customer orders.
 - Application logging for startup and exit
 - Logging for successful and failed delete attempts to delete baked good or customer orders
 
+### V3.0
+
+- V1.0 and V2.0 features
+- Search customer orders by name and filter them by collection date
+- Generate a report showing how many of each baked good to bake for a selected collection date
+- Save and load baked goods, customer orders and order items using XML
+- Add JUnit 5 tests
+- Add console menu options for searching, filtering, viewing the baking report, saving and loading
+
 ## Technology Used
 
 - Kotlin
