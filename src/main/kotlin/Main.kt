@@ -47,6 +47,9 @@ fun mainMenu(): Int {
          > |   13) Search orders by customer name    |
          > |   14) List orders by collection date    |
          > -------------------------------------------
+         > | REPORTS MENU                            |
+         > |   15) View baking quantities report     |
+         > -------------------------------------------
          > |   0) Exit                               |
          > -------------------------------------------
          > """.trimMargin(">"))
@@ -72,6 +75,7 @@ fun runMenu() {
             12 -> removeBakedGoodFromOrder()
             13 -> searchOrdersByCustomerName()
             14 -> listOrdersByCollectionDate()
+            15 -> viewBakingQuantitiesReport()
             0 -> logger.info { "Bake Box Exiting" }
 
             else -> println("Invalid Option")
@@ -194,6 +198,29 @@ fun listOrdersByCollectionDate() {
     } else {
         matchingOrders.forEach { println(it) }
     }
+}
+
+fun viewBakingQuantitiesReport() {
+    val date = readValidCollectionDate("Enter collection date (YYYY-MM-DD): ") ?: return
+    val orderIds = customerOrderService.getOrdersByCollectionDate(date).map { it.id }
+    val quantities = orderItemService.getBakingQuantities(orderIds)
+
+    val bakedGoods = bakedGoodService.getBakedGoods()
+    val itemLines = quantities.entries.joinToString("\n") { (id, quantity) ->
+        val name = bakedGoods.find { it.id == id }?.name ?: "Baked good #$id"
+        "| $name: $quantity"
+    }.ifEmpty { "| No baked goods ordered for this date" }
+
+    println(
+        """
+        >| -------------------------
+        >| BAKING QUANTITIES REPORT
+        >| -------------------------
+        >| Collection date: $date
+        >$itemLines
+        >| -------------------------
+        """.trimMargin(">"),
+    )
 }
 
 fun editOrder() {
