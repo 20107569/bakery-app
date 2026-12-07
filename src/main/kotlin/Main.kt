@@ -11,7 +11,7 @@ import persistence.XMLSerializer
 import java.io.File
 
 val bakedGoodService = BakedGoodService(XMLSerializer(File("bakedgoods.xml")))
-val customerOrderService = CustomerOrderService()
+val customerOrderService = CustomerOrderService(XMLSerializer(File("customerorders.xml")))
 val orderItemService = OrderItemService()
 private val logger = KotlinLogging.logger {}
 
