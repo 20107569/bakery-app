@@ -44,6 +44,9 @@ fun mainMenu(): Int {
          > |   11) Update a baked good quantity      |
          > |   12) Remove a baked good from an order |
          > -------------------------------------------
+         > |   13) Search orders by customer name    |
+         > |   14) List orders by collection date    |
+         > -------------------------------------------
          > |   0) Exit                               |
          > -------------------------------------------
          > """.trimMargin(">"))
@@ -67,6 +70,8 @@ fun runMenu() {
             10 -> viewOrderItems()
             11 -> updateOrderItemQuantity()
             12 -> removeBakedGoodFromOrder()
+            13 -> searchOrdersByCustomerName()
+            14 -> listOrdersByCollectionDate()
             0 -> logger.info { "Bake Box Exiting" }
 
             else -> println("Invalid Option")
@@ -160,6 +165,34 @@ fun listOrders() {
         println("No customer orders stored")
     } else {
         orders.forEach { println(it) }
+    }
+}
+
+fun searchOrdersByCustomerName() {
+    val searchText = readNextLine("Enter customer name to search for: ")?.trim().orEmpty()
+
+    if (searchText.isEmpty()) {
+        println("Please enter a customer name")
+        return
+    }
+
+    val matchingOrders = customerOrderService.searchOrdersByCustomerName(searchText)
+
+    if (matchingOrders.isEmpty()) {
+        println("No matching orders found")
+    } else {
+        matchingOrders.forEach { println(it) }
+    }
+}
+
+fun listOrdersByCollectionDate() {
+    val date = readValidCollectionDate("Enter collection date (YYYY-MM-DD): ") ?: return
+    val matchingOrders = customerOrderService.getOrdersByCollectionDate(date)
+
+    if (matchingOrders.isEmpty()) {
+        println("No orders found for $date")
+    } else {
+        matchingOrders.forEach { println(it) }
     }
 }
 
