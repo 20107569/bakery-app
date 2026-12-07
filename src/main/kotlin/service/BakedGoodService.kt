@@ -2,11 +2,13 @@ package service
 
 import model.BakedGood
 import io.github.oshai.kotlinlogging.KotlinLogging
+import persistence.Serializer
 
 private val logger = KotlinLogging.logger {}
 
-class BakedGoodService {
-    private val bakedGoods = ArrayList<BakedGood>()
+class BakedGoodService (serializerType: Serializer) {
+    private var serializer: Serializer = serializerType
+    private var bakedGoods = ArrayList<BakedGood>()
     private var lastId = 0
     private fun getId(): Int = lastId++
 
@@ -41,6 +43,17 @@ class BakedGoodService {
 
         return removed
     }
+
+    fun load() {
+        val array = serializer.read(Array<BakedGood>::class.java)
+        bakedGoods = array.toCollection(ArrayList())
+    }
+
+    //@Throws(Exception::class)
+    fun store() {
+        serializer.write(bakedGoods)
+    }
+
 
 }
 
