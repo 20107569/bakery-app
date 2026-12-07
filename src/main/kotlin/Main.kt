@@ -44,6 +44,15 @@ fun mainMenu(): Int {
          > |   11) Update a baked good quantity      |
          > |   12) Remove a baked good from an order |
          > -------------------------------------------
+         > |   13) Search orders by customer name    |
+         > |   14) List orders by collection date    |
+         > -------------------------------------------
+         > | REPORTS MENU                            |
+         > |   15) View baking quantities report     |
+         > -------------------------------------------
+         > |   90) Save notes                        |
+         > |   91) Load notes                        |
+         > -------------------------------------------
          > |   0) Exit                               |
          > -------------------------------------------
          > """.trimMargin(">"))
@@ -67,6 +76,11 @@ fun runMenu() {
             10 -> viewOrderItems()
             11 -> updateOrderItemQuantity()
             12 -> removeBakedGoodFromOrder()
+            13 -> searchOrdersByCustomerName()
+            14 -> listOrdersByCollectionDate()
+            15 -> viewBakingQuantitiesReport()
+            90 -> save()
+            91 -> load()
             0 -> logger.info { "Bake Box Exiting" }
 
             else -> println("Invalid Option")
@@ -161,6 +175,57 @@ fun listOrders() {
     } else {
         orders.forEach { println(it) }
     }
+}
+
+fun searchOrdersByCustomerName() {
+    val searchText = readNextLine("Enter customer name to search for: ")?.trim().orEmpty()
+
+    if (searchText.isEmpty()) {
+        println("Please enter a customer name")
+        return
+    }
+
+    val matchingOrders = customerOrderService.searchOrdersByCustomerName(searchText)
+
+    if (matchingOrders.isEmpty()) {
+        println("No matching orders found")
+    } else {
+        matchingOrders.forEach { println(it) }
+    }
+}
+
+fun listOrdersByCollectionDate() {
+    val date = readValidCollectionDate("Enter collection date (YYYY-MM-DD): ") ?: return
+    val matchingOrders = customerOrderService.getOrdersByCollectionDate(date)
+
+    if (matchingOrders.isEmpty()) {
+        println("No orders found for $date")
+    } else {
+        matchingOrders.forEach { println(it) }
+    }
+}
+
+fun viewBakingQuantitiesReport() {
+    val date = readValidCollectionDate("Enter collection date (YYYY-MM-DD): ") ?: return
+    val orderIds = customerOrderService.getOrdersByCollectionDate(date).map { it.id }
+    val quantities = orderItemService.getBakingQuantities(orderIds)
+
+    val bakedGoods = bakedGoodService.getBakedGoods()
+    val itemLines = quantities.entries.joinToString("\n") { (id, quantity) ->
+        val name = bakedGoods.find { it.id == id }?.name ?: "Baked good #$id"
+        "| $name: $quantity"
+    }.ifEmpty { "| No baked goods ordered for this date" }
+
+    println(
+        """
+        >| -------------------------
+        >| BAKING QUANTITIES REPORT
+        >| -------------------------
+        >| Collection date: $date
+        >$itemLines
+        >| -------------------------
+        """.trimMargin(">"),
+    )
 }
 
 fun editOrder() {
@@ -276,5 +341,31 @@ fun removeBakedGoodFromOrder() {
         println("Baked good removed from order")
     } else {
         println("That baked good is not on this order")
+    }
+}
+
+// -----------------------------------------------------------------------
+//   Persistence
+// -----------------------------------------------------------------------
+
+fun save() {
+    try {
+        bakedGoodService.store()
+        customerOrderService.store()
+        orderItemService.store()
+        println("Bakery data saved")
+    } catch (e: Exception) {
+        System.err.println("Error writing to file: $e")
+    }
+}
+
+fun load() {
+    try {
+        bakedGoodService.load()
+        customerOrderService.load()
+        orderItemService.load()
+        println("Bakery data loaded")
+    } catch (e: Exception) {
+        System.err.println("Error reading from file: $e")
     }
 }
