@@ -10,17 +10,29 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import persistence.XMLSerializer
 import java.io.File
 
+/** Manages baked goods, saved to and loaded from `bakedgoods.xml`. */
 val bakedGoodService = BakedGoodService(XMLSerializer(File("bakedgoods.xml")))
+
+/** Manages customer orders, saved to and loaded from `customerorders.xml`. */
 val customerOrderService = CustomerOrderService(XMLSerializer(File("customerorders.xml")))
+
+/** Manages the baked goods on each order, saved to and loaded from `orderitems.xml`. */
 val orderItemService = OrderItemService(XMLSerializer(File("orderitems.xml")))
 private val logger = KotlinLogging.logger {}
 
-
+/**
+ * Starts the Bake Box application and runs the main menu.
+ */
 fun main() {
     logger.info { "Bake Box Started" }
     runMenu()
 }
 
+/**
+ * Displays the main menu and reads the user's choice.
+ *
+ * @return the option number entered, or -1 if the input was not a valid number.
+ */
 fun mainMenu(): Int {
     print("""
          > -------------------------------------------
@@ -50,8 +62,8 @@ fun mainMenu(): Int {
          > | REPORTS MENU                            |
          > |   15) View baking quantities report     |
          > -------------------------------------------
-         > |   90) Save notes                        |
-         > |   91) Load notes                        |
+         > |   90) Save bakery data                  |
+         > |   91) Load bakery data                  |
          > -------------------------------------------
          > |   0) Exit                               |
          > -------------------------------------------
@@ -59,6 +71,9 @@ fun mainMenu(): Int {
     return readNextInt("==>>") ?: -1
 }
 
+/**
+ * Shows the main menu repeatedly and runs the chosen option until the user selects 0 to exit.
+ */
 fun runMenu() {
     var input: Int
     do {
@@ -88,6 +103,9 @@ fun runMenu() {
     } while (input != 0)
 }
 
+/**
+ * Asks the user for a name and adds a new baked good.
+ */
 fun addBakedGood() {
     val name = readNextLine("Name: ") ?: ""
 
@@ -96,10 +114,16 @@ fun addBakedGood() {
     println("Baked good added")
 }
 
+/**
+ * Prints all baked goods.
+ */
 fun listBakedGoods() {
     println(bakedGoodService.getBakedGoods())
 }
 
+/**
+ * Lists the baked goods, then asks for an id and a new name to update that baked good.
+ */
 fun editBakedGood() {
     listBakedGoods()
 
@@ -123,6 +147,9 @@ fun editBakedGood() {
     }
 }
 
+/**
+ * Lists the baked goods, then asks for an id and deletes that baked good.
+ */
 fun deleteBakedGood() {
     listBakedGoods()
 
@@ -140,6 +167,11 @@ fun deleteBakedGood() {
     }
 }
 
+/**
+ * Asks the user for the customer name, collection date and status of an order.
+ *
+ * @return a new [CustomerOrder], or `null` if any detail is missing or invalid.
+ */
 private fun readOrderDetails(): CustomerOrder? {
     val customerName = readNextLine("Customer name: ")?.trim().orEmpty()
     if (customerName.isBlank()) {
@@ -160,6 +192,9 @@ private fun readOrderDetails(): CustomerOrder? {
     return CustomerOrder(0, customerName, collectionDate, status)
 }
 
+/**
+ * Asks the user for order details and adds a new customer order.
+ */
 fun addOrder() {
     val order = readOrderDetails() ?: return
 
@@ -167,6 +202,9 @@ fun addOrder() {
     println("Customer order added")
 }
 
+/**
+ * Prints all customer orders, or a message if there are none.
+ */
 fun listOrders() {
     val orders = customerOrderService.getOrders()
 
@@ -177,6 +215,9 @@ fun listOrders() {
     }
 }
 
+/**
+ * Asks for some text and prints the orders whose customer name contains it.
+ */
 fun searchOrdersByCustomerName() {
     val searchText = readNextLine("Enter customer name to search for: ")?.trim().orEmpty()
 
@@ -194,6 +235,9 @@ fun searchOrdersByCustomerName() {
     }
 }
 
+/**
+ * Asks for a collection date and prints the orders due on that date.
+ */
 fun listOrdersByCollectionDate() {
     val date = readValidCollectionDate("Enter collection date (YYYY-MM-DD): ") ?: return
     val matchingOrders = customerOrderService.getOrdersByCollectionDate(date)
@@ -205,6 +249,10 @@ fun listOrdersByCollectionDate() {
     }
 }
 
+/**
+ * Asks for a collection date and prints how many of each baked good
+ * need to be baked for the orders due on that date.
+ */
 fun viewBakingQuantitiesReport() {
     val date = readValidCollectionDate("Enter collection date (YYYY-MM-DD): ") ?: return
     val orderIds = customerOrderService.getOrdersByCollectionDate(date).map { it.id }
@@ -228,6 +276,9 @@ fun viewBakingQuantitiesReport() {
     )
 }
 
+/**
+ * Lists the orders, then asks for an id and new details to update that order.
+ */
 fun editOrder() {
     listOrders()
 
@@ -247,6 +298,9 @@ fun editOrder() {
     }
 }
 
+/**
+ * Lists the orders, then asks for an id and deletes that order.
+ */
 fun deleteOrder() {
     listOrders()
 
@@ -264,6 +318,11 @@ fun deleteOrder() {
     }
 }
 
+/**
+ * Asks the user for an order id and checks that the order exists.
+ *
+ * @return the order id, or `null` if the input is invalid or the order is not found.
+ */
 private fun readExistingOrderId(): Int? {
     val orderId = readNextInt("Enter order ID: ") ?: return null
 
@@ -275,6 +334,9 @@ private fun readExistingOrderId(): Int? {
     return orderId
 }
 
+/**
+ * Asks for an order, a baked good and a quantity, then adds that baked good to the order.
+ */
 fun addBakedGoodToOrder() {
     listOrders()
     val orderId = readExistingOrderId() ?: return
@@ -299,6 +361,9 @@ fun addBakedGoodToOrder() {
     }
 }
 
+/**
+ * Asks for an order and prints the baked goods and quantities on it.
+ */
 fun viewOrderItems() {
     val orderId = readExistingOrderId() ?: return
     val items = orderItemService.getItemsForOrder(orderId)
@@ -316,6 +381,9 @@ fun viewOrderItems() {
     }
 }
 
+/**
+ * Asks for an order, a baked good and a new quantity, then updates the quantity on that order.
+ */
 fun updateOrderItemQuantity() {
     val orderId = readExistingOrderId() ?: return
     val bakedGoodId = readNextInt("Enter baked good ID: ") ?: return
@@ -333,6 +401,9 @@ fun updateOrderItemQuantity() {
     }
 }
 
+/**
+ * Asks for an order and a baked good, then removes that baked good from the order.
+ */
 fun removeBakedGoodFromOrder() {
     val orderId = readExistingOrderId() ?: return
     val bakedGoodId = readNextInt("Enter baked good ID: ") ?: return
@@ -348,6 +419,10 @@ fun removeBakedGoodFromOrder() {
 //   Persistence
 // -----------------------------------------------------------------------
 
+/**
+ * Saves the baked goods, customer orders and order items to their files.
+ * Prints an error message if saving fails.
+ */
 fun save() {
     try {
         bakedGoodService.store()
@@ -359,6 +434,10 @@ fun save() {
     }
 }
 
+/**
+ * Loads the baked goods, customer orders and order items from their files.
+ * Prints an error message if loading fails.
+ */
 fun load() {
     try {
         bakedGoodService.load()
