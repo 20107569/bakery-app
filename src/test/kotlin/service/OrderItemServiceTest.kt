@@ -127,4 +127,39 @@ class OrderItemServiceTest {
             assertFalse(orderItemService.removeBakedGoodFromOrder(2, 1))
         }
     }
+
+    @Nested
+    inner class BakingQuantities {
+        @Test
+        fun `getBakingQuantities gives a total for each baked good across selected orders`() {
+            orderItemService.addBakedGoodToOrder(2, 0, 3)
+            orderItemService.addBakedGoodToOrder(2, 1, 2)
+            orderItemService.addBakedGoodToOrder(3, 0, 4)
+            orderItemService.addBakedGoodToOrder(3, 1, 1)
+
+            val result = orderItemService.getBakingQuantities(listOf(2, 3))
+
+            assertEquals(mapOf(0 to 7, 1 to 3), result)
+        }
+
+        @Test
+        fun `getBakingQuantities excludes orders that are not selected`() {
+            orderItemService.addBakedGoodToOrder(2, 0, 3)
+            orderItemService.addBakedGoodToOrder(3, 0, 4)
+            orderItemService.addBakedGoodToOrder(4, 0, 10)
+
+            val result = orderItemService.getBakingQuantities(listOf(2, 3))
+
+            assertEquals(mapOf(0 to 7), result)
+        }
+
+        @Test
+        fun `getBakingQuantities returns an empty map when no order IDs are given`() {
+            orderItemService.addBakedGoodToOrder(2, 0, 3)
+
+            val result = orderItemService.getBakingQuantities(emptyList())
+
+            assertTrue(result.isEmpty())
+        }
+    }
 }
