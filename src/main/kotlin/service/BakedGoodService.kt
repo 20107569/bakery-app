@@ -1,7 +1,7 @@
 package service
 
-import model.BakedGood
 import io.github.oshai.kotlinlogging.KotlinLogging
+import model.BakedGood
 import persistence.Serializer
 
 private val logger = KotlinLogging.logger {}
@@ -14,10 +14,13 @@ private val logger = KotlinLogging.logger {}
  * @property serializer A serializer instance for reading and writing the baked goods.
  * @constructor Initializes the BakedGoodService with the specified [serializerType].
  */
-class BakedGoodService (serializerType: Serializer) {
+class BakedGoodService(
+    serializerType: Serializer,
+) {
     private val serializer: Serializer = serializerType
     private var bakedGoods = ArrayList<BakedGood>()
     private var lastId = 0
+
     private fun getId(): Int = ++lastId
 
     /**
@@ -35,9 +38,7 @@ class BakedGoodService (serializerType: Serializer) {
      *
      * @return a list of all [BakedGood] items.
      */
-    fun getBakedGoods(): List<BakedGood> {
-        return bakedGoods
-    }
+    fun getBakedGoods(): List<BakedGood> = bakedGoods
 
     /**
      * Updates the name of an existing baked good.
@@ -46,7 +47,10 @@ class BakedGoodService (serializerType: Serializer) {
      * @param newName The new name for the baked good.
      * @return `true` if the baked good was found and updated, `false` otherwise.
      */
-    fun updateBakedGood(id: Int, newName: String): Boolean {
+    fun updateBakedGood(
+        id: Int,
+        newName: String,
+    ): Boolean {
         for (bakedGood in bakedGoods) {
             if (bakedGood.id == id) {
                 bakedGood.name = newName
@@ -91,7 +95,4 @@ class BakedGoodService (serializerType: Serializer) {
     fun store() {
         serializer.write(bakedGoods)
     }
-
-
 }
-

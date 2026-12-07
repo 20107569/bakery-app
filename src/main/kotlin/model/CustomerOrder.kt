@@ -15,5 +15,5 @@ data class CustomerOrder(
     var id: Int,
     var customerName: String,
     var collectionDate: LocalDate,
-    var status: String
+    var status: String,
 )

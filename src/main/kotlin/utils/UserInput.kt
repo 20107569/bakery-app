@@ -17,6 +17,4 @@ fun readNextLine(prompt: String = ""): String? {
  * @param prompt The text to show before reading, empty by default.
  * @return the number entered, or `null` if there is no input or it is not a valid number.
  */
-fun readNextInt(prompt: String = ""): Int? {
-    return readNextLine(prompt)?.trim()?.toIntOrNull()
-}
+fun readNextInt(prompt: String = ""): Int? = readNextLine(prompt)?.trim()?.toIntOrNull()

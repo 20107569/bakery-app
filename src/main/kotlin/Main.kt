@@ -1,13 +1,13 @@
+import io.github.oshai.kotlinlogging.KotlinLogging
 import model.BakedGood
+import model.CustomerOrder
+import persistence.XMLSerializer
 import service.BakedGoodService
 import service.CustomerOrderService
 import service.OrderItemService
-import model.CustomerOrder
 import utils.readNextInt
 import utils.readNextLine
 import utils.readValidCollectionDate
-import io.github.oshai.kotlinlogging.KotlinLogging
-import persistence.XMLSerializer
 import java.io.File
 
 /** Manages baked goods, saved to and loaded from `bakedgoods.xml`. */
@@ -34,7 +34,8 @@ fun main() {
  * @return the option number entered, or -1 if the input was not a valid number.
  */
 fun mainMenu(): Int {
-    print("""
+    print(
+        """
          > -------------------------------------------
          > |               BAKE BOX                  |
          > -------------------------------------------
@@ -67,7 +68,8 @@ fun mainMenu(): Int {
          > -------------------------------------------
          > |   0) Exit                               |
          > -------------------------------------------
-         > """.trimMargin(">"))
+         > """.trimMargin(">"),
+    )
     return readNextInt("==>>") ?: -1
 }
 
@@ -97,7 +99,6 @@ fun runMenu() {
             90 -> save()
             91 -> load()
             0 -> logger.info { "Bake Box Exiting" }
-
             else -> println("Invalid Option")
         }
     } while (input != 0)
@@ -179,8 +180,9 @@ private fun readOrderDetails(): CustomerOrder? {
         return null
     }
 
-    val collectionDate = readValidCollectionDate("Collection date (YYYY-MM-DD): ") ?:
-    return null
+    val collectionDate =
+        readValidCollectionDate("Collection date (YYYY-MM-DD): ")
+            ?: return null
 
     val status = readNextLine("Status: ")?.trim().orEmpty()
 
@@ -259,10 +261,12 @@ fun viewBakingQuantitiesReport() {
     val quantities = orderItemService.getBakingQuantities(orderIds)
 
     val bakedGoods = bakedGoodService.getBakedGoods()
-    val itemLines = quantities.entries.joinToString("\n") { (id, quantity) ->
-        val name = bakedGoods.find { it.id == id }?.name ?: "Baked good #$id"
-        "| $name: $quantity"
-    }.ifEmpty { "| No baked goods ordered for this date" }
+    val itemLines =
+        quantities.entries
+            .joinToString("\n") { (id, quantity) ->
+                val name = bakedGoods.find { it.id == id }?.name ?: "Baked good #$id"
+                "| $name: $quantity"
+            }.ifEmpty { "| No baked goods ordered for this date" }
 
     println(
         """

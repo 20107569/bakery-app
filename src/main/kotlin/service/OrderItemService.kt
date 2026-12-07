@@ -10,7 +10,9 @@ import persistence.Serializer
  * @property serializer A serializer instance for reading and writing the order items.
  * @constructor Initializes the OrderItemService with the specified [serializerType].
  */
-class OrderItemService (serializerType: Serializer) {
+class OrderItemService(
+    serializerType: Serializer,
+) {
     private val serializer: Serializer = serializerType
     private var orderItems = ArrayList<OrderItem>()
 
@@ -23,14 +25,19 @@ class OrderItemService (serializerType: Serializer) {
      * @return `true` if the item was added, `false` if the quantity is less than 1
      *     or the baked good is already on that order.
      */
-    fun addBakedGoodToOrder(orderId: Int, bakedGoodId: Int, quantity: Int): Boolean {
+    fun addBakedGoodToOrder(
+        orderId: Int,
+        bakedGoodId: Int,
+        quantity: Int,
+    ): Boolean {
         if (quantity < 1) {
             return false
         }
 
-        val alreadyOnOrder = orderItems.any {
-            it.orderId == orderId && it.bakedGoodId == bakedGoodId
-        }
+        val alreadyOnOrder =
+            orderItems.any {
+                it.orderId == orderId && it.bakedGoodId == bakedGoodId
+            }
 
         if (alreadyOnOrder) {
             return false
@@ -46,9 +53,7 @@ class OrderItemService (serializerType: Serializer) {
      * @param orderId The id of the order.
      * @return a list of [OrderItem] entries for that order, or an empty list if there are none.
      */
-    fun getItemsForOrder(orderId: Int): List<OrderItem> {
-        return orderItems.filter { it.orderId == orderId }
-    }
+    fun getItemsForOrder(orderId: Int): List<OrderItem> = orderItems.filter { it.orderId == orderId }
 
     /**
      * Changes the quantity of a baked good already on an order.
@@ -59,14 +64,19 @@ class OrderItemService (serializerType: Serializer) {
      * @return `true` if the quantity was updated, `false` if the quantity is less than 1
      *     or the item is not on the order.
      */
-    fun updateQuantity(orderId: Int, bakedGoodId: Int, quantity: Int): Boolean {
+    fun updateQuantity(
+        orderId: Int,
+        bakedGoodId: Int,
+        quantity: Int,
+    ): Boolean {
         if (quantity < 1) {
             return false
         }
 
-        val index = orderItems.indexOfFirst {
-            it.orderId == orderId && it.bakedGoodId == bakedGoodId
-        }
+        val index =
+            orderItems.indexOfFirst {
+                it.orderId == orderId && it.bakedGoodId == bakedGoodId
+            }
 
         if (index == -1) {
             return false
@@ -83,11 +93,13 @@ class OrderItemService (serializerType: Serializer) {
      * @param bakedGoodId The id of the baked good to remove.
      * @return `true` if the item was found and removed, `false` otherwise.
      */
-    fun removeBakedGoodFromOrder(orderId: Int, bakedGoodId: Int): Boolean {
-        return orderItems.removeIf {
+    fun removeBakedGoodFromOrder(
+        orderId: Int,
+        bakedGoodId: Int,
+    ): Boolean =
+        orderItems.removeIf {
             it.orderId == orderId && it.bakedGoodId == bakedGoodId
         }
-    }
 
     /**
      * Adds up the quantities of each baked good across the selected orders.

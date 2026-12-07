@@ -1,9 +1,9 @@
 package service
 
-import model.CustomerOrder
 import io.github.oshai.kotlinlogging.KotlinLogging
-import java.time.LocalDate
+import model.CustomerOrder
 import persistence.Serializer
+import java.time.LocalDate
 
 private val logger = KotlinLogging.logger {}
 
@@ -15,10 +15,13 @@ private val logger = KotlinLogging.logger {}
  * @property serializer A serializer instance for reading and writing the orders.
  * @constructor Initializes the CustomerOrderService with the specified [serializerType].
  */
-class CustomerOrderService (serializerType: Serializer) {
+class CustomerOrderService(
+    serializerType: Serializer,
+) {
     private val serializer: Serializer = serializerType
     private var orders = ArrayList<CustomerOrder>()
     private var lastId = 0
+
     private fun getId(): Int = ++lastId
 
     /**
@@ -36,9 +39,7 @@ class CustomerOrderService (serializerType: Serializer) {
      *
      * @return a list of all [CustomerOrder] items.
      */
-    fun getOrders(): List<CustomerOrder> {
-        return orders
-    }
+    fun getOrders(): List<CustomerOrder> = orders
 
     /**
      * Finds orders whose customer name contains the given text, ignoring upper and lower case.
@@ -72,7 +73,10 @@ class CustomerOrderService (serializerType: Serializer) {
      * @param updated The [CustomerOrder] holding the new details.
      * @return `true` if the order was found and updated, `false` otherwise.
      */
-    fun updateOrder(id: Int, updated: CustomerOrder): Boolean {
+    fun updateOrder(
+        id: Int,
+        updated: CustomerOrder,
+    ): Boolean {
         val index = orders.indexOfFirst { it.id == id }
 
         if (index != -1) {
@@ -118,5 +122,4 @@ class CustomerOrderService (serializerType: Serializer) {
     fun store() {
         serializer.write(orders)
     }
-
 }
