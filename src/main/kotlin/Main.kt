@@ -50,6 +50,9 @@ fun mainMenu(): Int {
          > | REPORTS MENU                            |
          > |   15) View baking quantities report     |
          > -------------------------------------------
+         > |   90) Save notes                        |
+         > |   91) Load notes                        |
+         > -------------------------------------------
          > |   0) Exit                               |
          > -------------------------------------------
          > """.trimMargin(">"))
@@ -76,6 +79,8 @@ fun runMenu() {
             13 -> searchOrdersByCustomerName()
             14 -> listOrdersByCollectionDate()
             15 -> viewBakingQuantitiesReport()
+            90 -> save()
+            91 -> load()
             0 -> logger.info { "Bake Box Exiting" }
 
             else -> println("Invalid Option")
@@ -336,5 +341,31 @@ fun removeBakedGoodFromOrder() {
         println("Baked good removed from order")
     } else {
         println("That baked good is not on this order")
+    }
+}
+
+// -----------------------------------------------------------------------
+//   Persistence
+// -----------------------------------------------------------------------
+
+fun save() {
+    try {
+        bakedGoodService.store()
+        customerOrderService.store()
+        orderItemService.store()
+        println("Bakery data saved")
+    } catch (e: Exception) {
+        System.err.println("Error writing to file: $e")
+    }
+}
+
+fun load() {
+    try {
+        bakedGoodService.load()
+        customerOrderService.load()
+        orderItemService.load()
+        println("Bakery data loaded")
+    } catch (e: Exception) {
+        System.err.println("Error reading from file: $e")
     }
 }
